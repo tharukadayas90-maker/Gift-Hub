@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Gift Bag &amp; Checkout — Gift Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-ivory text-espresso min-h-screen flex flex-col">
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="mb-8">
+      <nav class="text-xs text-muted mb-2 flex items-center gap-1.5">
+        <a href="index.html" class="hover:text-terracotta">Home</a>
+        <span>/</span>
+        <span class="text-espresso font-medium">Gift Bag</span>
+      </nav>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-espresso">Your Gift Bag</h1>
+    </div>
+
+    <div id="cart-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"></div>
+  </main>
+
+  <!-- Order Confirmation Modal -->
+  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-clay shadow-hover max-w-md w-full p-7 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-sage-light text-sage flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h2 class="font-display text-2xl font-bold text-espresso">Gift Order Confirmed!</h2>
+      <p id="order-summary-text" class="text-sm text-muted leading-relaxed"></p>
+      <div class="bg-ivory rounded-2xl p-4 text-xs text-espresso font-medium border border-clay">
+        Order Reference: <span id="order-ref-code" class="font-bold text-terracotta"></span>
+      </div>
+      <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+        <a href="shop.html" class="flex-1 py-3 px-5 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold transition-colors">Continue Gifting</a>
+        <button id="close-order-modal" type="button" class="py-3 px-5 rounded-full bg-sand text-espresso text-sm font-semibold cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('cart');
+      renderFooter();
+
+      let promoDiscountRate = 0;
+      const layoutEl = document.getElementById('cart-layout');
+
+      function renderCartPage() {
+        const cart = getCart();
+        if (cart.length === 0) {
+          layoutEl.innerHTML = `
+            <div class="lg:col-span-12 bg-white rounded-3xl border border-clay p-12 text-center shadow-card">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-sand flex items-center justify-center text-3xl mb-4">🛍️</div>
+              <h2 class="font-display text-2xl font-bold text-espresso mb-2">Your Gift Bag is empty</h2>
+              <p class="text-sm text-muted max-w-md mx-auto mb-6">
+                Discover thoughtful gifts tailored by age, $10 budget tiers, gender, and what they love.
+              </p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <a href="shop.html" class="px-6 py-3 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold transition-colors">Browse All Gifts</a>
+                <a href="gift-finder.html" class="px-6 py-3 rounded-full bg-sand text-espresso text-sm font-semibold transition-colors">Launch Gift Finder</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        let subtotal = 0;
+        let wrapTotal = 0;
+
+        const itemsHtml = cart
+          .map((item, idx) => {
+            const product = GIFT_PRODUCTS.find((p) => p.id === item.id);
+            if (!product) return '';
+            const itemTotal = product.price * item.qty;
+            subtotal += itemTotal;
+            if (item.giftWrap) wrapTotal += 4.5 * item.qty;
+
+            return `
+            <div class="bg-white rounded-3xl border border-clay p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center shadow-sm">
+              <a href="product.html?id=${encodeURIComponent(product.id)}" class="w-full sm:w-28 aspect-[4/3] sm:aspect-square rounded-2xl overflow-hidden bg-sand shrink-0">
+                <img
+                  src="${escapeHtml(product.image)}"
+                  onerror="this.onerror=null;this.src='${escapeHtml(product.fallbackImage || 'assets/images/gift-book-kit.jpg')}'"
+                  alt="${escapeHtml(product.name)}"
+                  class="w-full h-full object-cover"
+                />
+              </a>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <a href="product.html?id=${encodeURIComponent(product.id)}" class="font-display text-lg font-semibold text-espresso hover:text-terracotta">${escapeHtml(product.name)}</a>
+                  <button type="button" data-remove-idx="${idx}" class="text-xs text-muted hover:text-terracotta font-semibold cursor-pointer">Remove</button>
+                </div>
+                <p class="text-xs text-muted mt-1 line-clamp-1">${escapeHtml(product.shortDesc)}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  ${item.giftWrap ? '<span class="px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark text-[11px] font-semibold">Signature Wrap (+$4.50)</span>' : ''}
+                  ${item.giftNote ? `<span class="px-2.5 py-0.5 rounded-full bg-sand text-espresso text-[11px]">Note: "${escapeHtml(item.giftNote)}"</span>` : ''}
+                </div>
+                <div class="flex items-center justify-between mt-4">
+                  <div class="inline-flex items-center bg-ivory border border-clay rounded-full px-1.5 py-0.5">
+                    <button type="button" data-qty-idx="${idx}" data-delta="-1" class="w-7 h-7 rounded-full hover:bg-sand font-bold text-sm cursor-pointer">-</button>
+                    <span class="w-8 text-center text-xs font-bold">${item.qty}</span>
+                    <button type="button" data-qty-idx="${idx}" data-delta="1" class="w-7 h-7 rounded-full hover:bg-sand font-bold text-sm cursor-pointer">+</button>
+                  </div>
+                  <span class="font-bold text-espresso text-base">${formatPrice(itemTotal)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+          })
+          .join('');
+
+        const discount = subtotal * promoDiscountRate;
+        const shipping = subtotal >= 60 ? 0 : 6.95;
+        const grandTotal = Math.max(0, subtotal - discount + wrapTotal + shipping);
+        const toFreeShipping = Math.max(0, 60 - subtotal);
+
+        layoutEl.innerHTML = `
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-sage-light/70 border border-sage/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium text-sage-dark">
+              ${
+                toFreeShipping === 0
+                  ? '🎉 Your order qualifies for FREE standard shipping &amp; complimentary ribbon finishing!'
+                  : `Add <strong>${formatPrice(toFreeShipping)}</strong> more to unlock FREE shipping!`
+              }
+            </div>
+            ${itemsHtml}
+          </div>
+
+          <aside class="lg:col-span-5 bg-white rounded-3xl border border-clay p-6 shadow-soft space-y-5">
+            <h2 class="font-display text-xl font-bold text-espresso">Order Summary &amp; Checkout</h2>
+
+            <div class="flex gap-2">
+              <input type="text" id="promo-input" placeholder="Promo code (try GIFTHUB10)" class="flex-1 px-3.5 py-2 text-sm bg-ivory border border-clay rounded-xl focus:outline-none focus:border-terracotta uppercase" />
+              <button type="button" id="apply-promo-btn" class="px-4 py-2 rounded-xl bg-espresso text-white text-xs font-semibold hover:bg-terracotta transition-colors cursor-pointer">Apply</button>
+            </div>
+
+            <div class="space-y-2.5 text-sm border-y border-sand py-4">
+              <div class="flex justify-between text-muted"><span>Gifts Subtotal</span><span class="text-espresso font-semibold">${formatPrice(subtotal)}</span></div>
+              ${wrapTotal > 0 ? `<div class="flex justify-between text-muted"><span>Signature Gift Wrapping</span><span class="text-espresso font-semibold">${formatPrice(wrapTotal)}</span></div>` : ''}
+              ${discount > 0 ? `<div class="flex justify-between text-sage font-semibold"><span>Promo Discount (10%)</span><span>-${formatPrice(discount)}</span></div>` : ''}
+              <div class="flex justify-between text-muted"><span>Shipping</span><span class="text-espresso font-semibold">${shipping === 0 ? 'FREE' : formatPrice(shipping)}</span></div>
+              <div class="flex justify-between text-base font-bold text-espresso pt-2 border-t border-sand"><span>Total</span><span>${formatPrice(grandTotal)}</span></div>
+            </div>
+
+            <form id="checkout-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-muted mb-1">Recipient or Your Full Name</label>
+                <input type="text" id="checkout-name" required placeholder="Alex Morgan" class="w-full px-3.5 py-2.5 text-sm bg-ivory border border-clay rounded-xl focus:outline-none focus:border-terracotta" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-muted mb-1">Confirmation Email</label>
+                <input type="email" id="checkout-email" required placeholder="alex@example.com" class="w-full px-3.5 py-2.5 text-sm bg-ivory border border-clay rounded-xl focus:outline-none focus:border-terracotta" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-muted mb-1">Delivery Address</label>
+                <input type="text" id="checkout-address" required placeholder="245 Maple Avenue, Suite 4B" class="w-full px-3.5 py-2.5 text-sm bg-ivory border border-clay rounded-xl focus:outline-none focus:border-terracotta" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-full bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-soft transition-colors cursor-pointer mt-2">
+                Place Gift Order (${formatPrice(grandTotal)})
+              </button>
+            </form>
+          </aside>
+        `;
+
+        layoutEl.querySelectorAll('[data-qty-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            updateCartQty(Number(btn.getAttribute('data-qty-idx')), Number(btn.getAttribute('data-delta')));
+            renderCartPage();
+          });
+        });
+
+        layoutEl.querySelectorAll('[data-remove-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            removeFromCart(Number(btn.getAttribute('data-remove-idx')));
+            renderCartPage();
+          });
+        });
+
+        document.getElementById('apply-promo-btn').addEventListener('click', () => {
+          const code = document.getElementById('promo-input').value.trim().toUpperCase();
+          if (code === 'GIFTHUB10') {
+            promoDiscountRate = 0.1;
+            showToast('10% GIFTHUB10 discount applied!');
+            renderCartPage();
+          } else {
+            showToast('Invalid code. Try GIFTHUB10 for 10% off.');
+          }
+        });
+
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('checkout-name').value.trim();
+          const email = document.getElementById('checkout-email').value.trim();
+          const ref = 'GH-' + Math.floor(100000 + Math.random() * 900000);
+          document.getElementById('order-summary-text').textContent =
+            `Thank you, ${name}! Your curated gifts totaling ${formatPrice(grandTotal)} are being prepared with care. Receipt sent to ${email}.`;
+          document.getElementById('order-ref-code').textContent = ref;
+          clearCart();
+          renderCartPage();
+          document.getElementById('order-modal').classList.remove('hidden');
+        });
+      }
+
+      document.getElementById('close-order-modal').addEventListener('click', () => {
+        document.getElementById('order-modal').classList.add('hidden');
+      });
+
+      renderCartPage();
+    });
+  </script>
+</body>
+</html>

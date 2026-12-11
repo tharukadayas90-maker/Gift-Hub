@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Gift Hub — Curated Gifting Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-ivory text-espresso min-h-screen flex flex-col">
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <!-- Hero Story -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
+      <div class="lg:col-span-6 space-y-5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-sage-light text-sage-dark text-xs font-bold uppercase tracking-wider">Our Philosophy</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-bold text-espresso leading-tight">
+          Great gifting starts with knowing <span class="italic text-terracotta font-medium">who they are</span>.
+        </h1>
+        <p class="text-base text-muted leading-relaxed">
+          Gift Hub was built to eliminate generic gift guesswork. Instead of forcing you to dig through endless clutter, we organize every curated item by 5-year age milestones, clean $10 price intervals, gender, and 24 searchable personality categories.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="gift-finder.html" class="px-6 py-3 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold transition-colors">Try Gift Finder</a>
+          <a href="shop.html" class="px-6 py-3 rounded-full bg-white border border-clay hover:border-espresso text-espresso text-sm font-semibold transition-colors">Browse Store</a>
+        </div>
+      </div>
+      <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+        <img src="assets/images/gift-spa-box.jpg" alt="Curated Spa Box" class="rounded-3xl shadow-card aspect-[4/5] object-cover" />
+        <img src="assets/images/gift-tea-matcha.jpg" alt="Matcha Gift Kit" class="rounded-3xl shadow-card aspect-[4/5] object-cover mt-8" />
+      </div>
+    </div>
+
+    <!-- 3 Pillars -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <div class="bg-white rounded-3xl border border-clay p-7 shadow-card">
+        <span class="w-11 h-11 rounded-2xl bg-terracotta-light text-terracotta-dark flex items-center justify-center text-xl mb-4">🎯</span>
+        <h2 class="font-display text-xl font-bold text-espresso mb-2">Precision Filters</h2>
+        <p class="text-sm text-muted leading-relaxed">Search categories instantly, filter by 5-year age increments, and stick cleanly to your $10 budget tier.</p>
+      </div>
+      <div class="bg-white rounded-3xl border border-clay p-7 shadow-card">
+        <span class="w-11 h-11 rounded-2xl bg-sage-light text-sage-dark flex items-center justify-center text-xl mb-4">📸</span>
+        <h2 class="font-display text-xl font-bold text-espresso mb-2">Visual Storytelling</h2>
+        <p class="text-sm text-muted leading-relaxed">Every gift includes crisp photography and a concise pitch explaining exactly why the recipient will love it.</p>
+      </div>
+      <div class="bg-white rounded-3xl border border-clay p-7 shadow-card">
+        <span class="w-11 h-11 rounded-2xl bg-sand text-espresso flex items-center justify-center text-xl mb-4">🎀</span>
+        <h2 class="font-display text-xl font-bold text-espresso mb-2">Ready to Hand Over</h2>
+        <p class="text-sm text-muted leading-relaxed">Include a free handwritten note on any order and optional linen gift wrapping for effortless unboxings.</p>
+      </div>
+    </div>
+
+    <!-- Contact Concierge -->
+    <div class="bg-white rounded-3xl border border-clay p-7 sm:p-10 shadow-soft max-w-3xl mx-auto">
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-espresso mb-2">Ask a Gifting Concierge</h2>
+      <p class="text-sm text-muted mb-6">Planning corporate gifts, milestone surprises, or custom hampers? Send us a note.</p>
+      <form id="contact-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="text" required placeholder="Your Name" class="px-4 py-3 text-sm bg-ivory border border-clay rounded-2xl focus:outline-none focus:border-terracotta" />
+        <input type="email" required placeholder="Your Email" class="px-4 py-3 text-sm bg-ivory border border-clay rounded-2xl focus:outline-none focus:border-terracotta" />
+        <textarea required rows="3" placeholder="Tell us who you are shopping for and the occasion..." class="sm:col-span-2 px-4 py-3 text-sm bg-ivory border border-clay rounded-2xl focus:outline-none focus:border-terracotta"></textarea>
+        <div class="sm:col-span-2">
+          <button type="submit" class="px-7 py-3 rounded-full bg-espresso hover:bg-terracotta text-white text-sm font-semibold transition-colors cursor-pointer">Send Concierge Request</button>
+        </div>
+      </form>
+      <p id="contact-success" class="hidden mt-4 text-sm font-semibold text-sage">Thank you! Our gifting curator will reply within 24 hours.</p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('about');
+      renderFooter();
+
+      document.getElementById('contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        e.target.reset();
+        document.getElementById('contact-success').classList.remove('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

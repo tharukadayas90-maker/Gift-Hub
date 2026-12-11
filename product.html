@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Details — Gift Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-ivory text-espresso min-h-screen flex flex-col">
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div id="product-detail-container"></div>
+
+    <!-- Related Gift Suggestions -->
+    <section class="mt-16 pt-12 border-t border-clay/70">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-sage">More Inspiration</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-espresso mt-1">Similar Gift Suggestions</h2>
+        </div>
+        <a href="shop.html" class="text-sm font-semibold text-terracotta hover:underline">View All Gifts &rarr;</a>
+      </div>
+      <div id="related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('shop');
+      renderFooter();
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const product = GIFT_PRODUCTS.find((p) => p.id === id) || GIFT_PRODUCTS[0];
+      document.title = `${product.name} — Gift Hub`;
+
+      const container = document.getElementById('product-detail-container');
+      const wishlisted = isWishlisted(product.id);
+      const interestBadges = product.interests
+        .map((intId) => GIFT_INTERESTS.find((i) => i.id === intId))
+        .filter(Boolean);
+      const genderLabel =
+        product.gender === 'all'
+          ? 'Everyone'
+          : product.gender.charAt(0).toUpperCase() + product.gender.slice(1);
+
+      container.innerHTML = `
+        <nav class="text-xs text-muted mb-6 flex items-center gap-1.5">
+          <a href="index.html" class="hover:text-terracotta">Home</a>
+          <span>/</span>
+          <a href="shop.html" class="hover:text-terracotta">Shop Gifts</a>
+          <span>/</span>
+          <span class="text-espresso font-medium truncate">${escapeHtml(product.name)}</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <!-- Photo -->
+          <div class="lg:col-span-6">
+            <div class="relative rounded-3xl overflow-hidden bg-sand border border-clay shadow-soft aspect-[4/3]">
+              <img
+                src="${escapeHtml(product.image)}"
+                onerror="this.onerror=null;this.src='${escapeHtml(product.fallbackImage || 'assets/images/gift-book-kit.jpg')}'"
+                alt="${escapeHtml(product.name)}"
+                class="w-full h-full object-cover"
+              />
+              ${
+                product.badge
+                  ? `<span class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-espresso/90 text-white text-xs font-semibold">${escapeHtml(product.badge)}</span>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <!-- Info & Purchase -->
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-sage-light text-sage-dark text-xs font-bold">Ages ${product.minAge}–${product.maxAge >= 80 ? '66+' : product.maxAge}</span>
+                <span class="px-3 py-1 rounded-full bg-sand text-espresso text-xs font-semibold">For: ${escapeHtml(genderLabel)}</span>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-espresso ml-auto">
+                  ${renderStars(product.rating)}
+                  <span>${product.rating.toFixed(1)} (${product.reviewsCount} reviews)</span>
+                </span>
+              </div>
+
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-espresso leading-tight">${escapeHtml(product.name)}</h1>
+              <p class="text-2xl font-bold text-terracotta mt-3">${formatPrice(product.price)}</p>
+              <p class="text-base text-muted leading-relaxed mt-3">${escapeHtml(product.shortDesc)}</p>
+            </div>
+
+            <!-- Why It Makes a Great Gift -->
+            <div class="bg-white rounded-2xl border border-clay p-5 shadow-sm">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-sage mb-1.5">Why It Makes a Great Gift</h2>
+              <p class="text-sm text-espresso leading-relaxed">${escapeHtml(product.whyGreatGift)}</p>
+            </div>
+
+            <!-- Matching Personalities -->
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-muted mb-2">Perfect For</span>
+              <div class="flex flex-wrap gap-2">
+                ${interestBadges
+                  .map(
+                    (i) => `
+                  <a href="shop.html?interest=${encodeURIComponent(i.id)}" class="px-3.5 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-xs font-semibold text-espresso transition-colors">
+                    ${escapeHtml(i.icon)} ${escapeHtml(i.name)}
+                  </a>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Gifting Options -->
+            <div class="bg-sand/60 rounded-2xl border border-clay/80 p-5 space-y-4">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="detail-gift-wrap" class="mt-1 w-4 h-4 accent-terracotta rounded" />
+                <div>
+                  <span class="text-sm font-semibold text-espresso block">Add Signature Linen Gift Wrap &amp; Ribbon (+$4.50)</span>
+                  <span class="text-xs text-muted">Arrives ready to hand over—no wrapping stress needed.</span>
+                </div>
+              </label>
+
+              <div>
+                <label for="detail-gift-note" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Complimentary Handwritten Gift Note (Optional)</label>
+                <textarea
+                  id="detail-gift-note"
+                  rows="2"
+                  placeholder="Write a personal birthday, thank-you, or celebration message..."
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-clay rounded-xl focus:outline-none focus:border-terracotta"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Quantity & Add to Bag -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <div class="inline-flex items-center bg-white border border-clay rounded-full px-2 py-1">
+                <button type="button" id="qty-dec" class="w-8 h-8 rounded-full hover:bg-sand font-bold text-espresso cursor-pointer">-</button>
+                <span id="qty-val" class="w-9 text-center text-sm font-bold">1</span>
+                <button type="button" id="qty-inc" class="w-8 h-8 rounded-full hover:bg-sand font-bold text-espresso cursor-pointer">+</button>
+              </div>
+
+              <button type="button" id="detail-add-btn" class="flex-1 min-w-[200px] py-3.5 px-6 rounded-full bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-soft transition-colors cursor-pointer">
+                Add to Gift Bag
+              </button>
+
+              <button type="button" id="detail-wish-btn" class="p-3.5 rounded-full bg-white border border-clay hover:border-terracotta transition-colors cursor-pointer ${wishlisted ? 'text-terracotta' : 'text-muted'}" aria-label="Save to Wishlist">
+                <svg class="w-5 h-5 ${wishlisted ? 'fill-current' : 'fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let qty = 1;
+      const qtyVal = document.getElementById('qty-val');
+      document.getElementById('qty-dec').addEventListener('click', () => {
+        if (qty > 1) { qty--; qtyVal.textContent = qty; }
+      });
+      document.getElementById('qty-inc').addEventListener('click', () => {
+        qty++; qtyVal.textContent = qty;
+      });
+
+      document.getElementById('detail-add-btn').addEventListener('click', () => {
+        const wrap = document.getElementById('detail-gift-wrap').checked;
+        const note = document.getElementById('detail-gift-note').value.trim();
+        addToCart(product.id, qty, wrap, note);
+      });
+
+      document.getElementById('detail-wish-btn').addEventListener('click', (e) => {
+        handleWishlistClick(product.id, e.currentTarget);
+      });
+
+      // Related items sharing an interest
+      const related = GIFT_PRODUCTS.filter(
+        (p) => p.id !== product.id && p.interests.some((i) => product.interests.includes(i))
+      ).slice(0, 4);
+      document.getElementById('related-grid').innerHTML = related.map(renderProductCard).join('');
+    });
+  </script>
+</body>
+</html>

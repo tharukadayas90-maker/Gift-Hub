@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Gift Finder — Gift Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-ivory text-espresso min-h-screen flex flex-col">
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-terracotta-light text-terracotta-dark text-xs font-bold uppercase tracking-wider mb-3">
+        Personalized Suggestion Studio
+      </span>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-espresso">Tell Us About Them</h1>
+      <p class="text-sm sm:text-base text-muted mt-2">
+        Select their gender, 5-year age bracket, your $10 budget tier, and what they love—we will curate instant gift suggestions below.
+      </p>
+    </div>
+
+    <!-- 4-Step Interactive Criteria Cards -->
+    <div class="bg-white rounded-3xl border border-clay shadow-soft p-6 sm:p-8 space-y-8 mb-12">
+      <!-- Step 1: Gender -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-lg font-bold text-espresso">1. Who are you gifting for?</h2>
+          <span class="text-xs text-muted">Gender preference</span>
+        </div>
+        <div id="finder-gender-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Step 2: Age Range (5-year steps) -->
+      <div class="pt-6 border-t border-sand">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-lg font-bold text-espresso">2. Age Range <span class="text-sm font-sans font-normal text-muted">(5 years apart)</span></h2>
+        </div>
+        <div id="finder-age-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Step 3: Price Range ($10 steps) -->
+      <div class="pt-6 border-t border-sand">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-lg font-bold text-espresso">3. Your Budget <span class="text-sm font-sans font-normal text-muted">($10 apart)</span></h2>
+        </div>
+        <div id="finder-price-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Step 4: What are they like? (with instant category search!) -->
+      <div class="pt-6 border-t border-sand">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-espresso">4. What are they like?</h2>
+            <p class="text-xs text-muted">Search categories below to quickly pick what matches their personality.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <input
+              type="search"
+              id="finder-cat-search"
+              placeholder="Search category (e.g. coffee, books, pets)..."
+              class="w-full pl-9 pr-3 py-2 text-sm bg-ivory border border-clay rounded-full focus:outline-none focus:border-terracotta"
+            />
+            <svg class="w-4 h-4 text-muted absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+            </svg>
+          </div>
+        </div>
+        <div id="finder-interest-pills" class="flex flex-wrap gap-2 max-h-56 overflow-y-auto custom-scroll p-1"></div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 id="finder-results-title" class="font-display text-2xl sm:text-3xl font-bold text-espresso">Your Curated Gift Suggestions</h2>
+          <p id="finder-results-sub" class="text-sm text-muted mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <select id="finder-sort" class="px-4 py-2 text-sm bg-white border border-clay rounded-full font-semibold text-espresso focus:outline-none focus:border-terracotta">
+            <option value="featured">Best Match</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+          <button id="finder-reset" type="button" class="px-4 py-2 rounded-full bg-sand hover:bg-clay text-xs font-semibold text-espresso transition-colors cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div id="finder-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('finder');
+      renderFooter();
+
+      const state = {
+        gender: 'all',
+        ageRangeId: 'all',
+        priceRangeId: 'all',
+        interest: 'all',
+        sortBy: 'featured',
+        catQuery: '',
+      };
+
+      const genderEl = document.getElementById('finder-gender-pills');
+      const ageEl = document.getElementById('finder-age-pills');
+      const priceEl = document.getElementById('finder-price-pills');
+      const interestEl = document.getElementById('finder-interest-pills');
+      const catSearch = document.getElementById('finder-cat-search');
+      const sortEl = document.getElementById('finder-sort');
+      const gridEl = document.getElementById('finder-results-grid');
+      const subEl = document.getElementById('finder-results-sub');
+
+      function pillClass(active, color = 'terracotta') {
+        if (active) {
+          return color === 'sage'
+            ? 'bg-sage text-white border-sage shadow-sm'
+            : color === 'espresso'
+            ? 'bg-espresso text-white border-espresso shadow-sm'
+            : 'bg-terracotta text-white border-terracotta shadow-sm';
+        }
+        return 'bg-ivory text-espresso border-clay hover:border-espresso/40';
+      }
+
+      function renderControls() {
+        genderEl.innerHTML = GENDERS.map(
+          (g) => `
+          <button type="button" data-fgender="${g.id}" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${pillClass(state.gender === g.id, 'espresso')}">
+            ${escapeHtml(g.label)}
+          </button>
+        `
+        ).join('');
+
+        ageEl.innerHTML =
+          `<button type="button" data-fage="all" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${pillClass(state.ageRangeId === 'all', 'sage')}">Any Age</button>` +
+          AGE_RANGES.map(
+            (a) => `
+            <button type="button" data-fage="${a.id}" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${pillClass(state.ageRangeId === a.id, 'sage')}">
+              ${escapeHtml(a.label)}
+            </button>
+          `
+          ).join('');
+
+        priceEl.innerHTML =
+          `<button type="button" data-fprice="all" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${pillClass(state.priceRangeId === 'all')}">Any Budget</button>` +
+          PRICE_RANGES.map(
+            (p) => `
+            <button type="button" data-fprice="${p.id}" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${pillClass(state.priceRangeId === p.id)}">
+              ${escapeHtml(p.label)}
+            </button>
+          `
+          ).join('');
+
+        const q = state.catQuery.trim().toLowerCase();
+        const cats = GIFT_INTERESTS.filter(
+          (c) =>
+            !q ||
+            c.name.toLowerCase().includes(q) ||
+            c.tagline.toLowerCase().includes(q) ||
+            c.keywords.toLowerCase().includes(q)
+        );
+
+        let catHtml = !q
+          ? `<button type="button" data-fint="all" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${pillClass(state.interest === 'all', 'espresso')}">✨ All Personalities</button>`
+          : '';
+
+        if (cats.length === 0) {
+          catHtml += `<span class="text-xs text-muted py-2 px-2">No categories match "${escapeHtml(state.catQuery)}"</span>`;
+        } else {
+          catHtml += cats
+            .map(
+              (c) => `
+            <button type="button" data-fint="${c.id}" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${pillClass(state.interest === c.id)}">
+              ${escapeHtml(c.icon)} ${escapeHtml(c.name)}
+            </button>
+          `
+            )
+            .join('');
+        }
+        interestEl.innerHTML = catHtml;
+
+        genderEl.querySelectorAll('[data-fgender]').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.gender = b.getAttribute('data-fgender');
+            renderControls();
+            renderResults();
+          })
+        );
+        ageEl.querySelectorAll('[data-fage]').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.ageRangeId = b.getAttribute('data-fage');
+            renderControls();
+            renderResults();
+          })
+        );
+        priceEl.querySelectorAll('[data-fprice]').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.priceRangeId = b.getAttribute('data-fprice');
+            renderControls();
+            renderResults();
+          })
+        );
+        interestEl.querySelectorAll('[data-fint]').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.interest = b.getAttribute('data-fint');
+            renderControls();
+            renderResults();
+          })
+        );
+      }
+
+      function renderResults() {
+        let items = filterGiftProducts(state);
+        let fallbackNote = '';
+
+        if (items.length === 0) {
+          // Provide helpful closest alternatives by relaxing price/age slightly
+          items = filterGiftProducts({
+            interest: state.interest,
+            gender: state.gender,
+            sortBy: state.sortBy,
+          });
+          if (items.length === 0) items = filterGiftProducts({ sortBy: state.sortBy }).slice(0, 8);
+          fallbackNote = 'No exact match for every filter combined — showing closest smart gift suggestions instead.';
+        }
+
+        subEl.textContent = fallbackNote || `Found ${items.length} tailored gift suggestion${items.length === 1 ? '' : 's'} matching your choices.`;
+        gridEl.innerHTML = items.map(renderProductCard).join('');
+      }
+
+      catSearch.addEventListener('input', (e) => {
+        state.catQuery = e.target.value;
+        renderControls();
+      });
+
+      sortEl.addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderResults();
+      });
+
+      document.getElementById('finder-reset').addEventListener('click', () => {
+        state.gender = 'all';
+        state.ageRangeId = 'all';
+        state.priceRangeId = 'all';
+        state.interest = 'all';
+        state.sortBy = 'featured';
+        state.catQuery = '';
+        catSearch.value = '';
+        sortEl.value = 'featured';
+        renderControls();
+        renderResults();
+      });
+
+      renderControls();
+      renderResults();
+    });
+  </script>
+</body>
+</html>

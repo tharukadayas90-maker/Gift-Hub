@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Curated Gifts — Gift Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-ivory text-espresso min-h-screen flex flex-col">
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-clay/70">
+      <div>
+        <nav class="text-xs text-muted mb-2 flex items-center gap-1.5">
+          <a href="index.html" class="hover:text-terracotta">Home</a>
+          <span>/</span>
+          <span class="text-espresso font-medium">Shop Gifts</span>
+        </nav>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-espresso">Curated Gift Suggestions</h1>
+        <p class="text-sm text-muted mt-1">Filter by personality, 5-year age brackets, $10 budget tiers, gender, and sort by price.</p>
+      </div>
+
+      <!-- Sort & Mobile Filter Trigger -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          id="mobile-filter-toggle"
+          type="button"
+          class="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-clay text-sm font-semibold text-espresso"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 12.414V19a1 1 0 01-.553.894l-4 2A1 1 0 019 21v-8.586L3.293 6.707A1 1 0 013 6V4z"/>
+          </svg>
+          Filters
+        </button>
+
+        <div class="flex items-center gap-2">
+          <label for="sort-select" class="text-xs font-semibold text-muted uppercase tracking-wider">Sort:</label>
+          <select id="sort-select" class="px-4 py-2.5 text-sm bg-white border border-clay rounded-2xl font-semibold text-espresso focus:outline-none focus:border-terracotta cursor-pointer">
+            <option value="featured">Featured Curations</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 items-start">
+      <!-- Sidebar Filters -->
+      <aside id="filters-panel" class="hidden lg:block lg:col-span-3 space-y-5 bg-white rounded-3xl border border-clay p-5 shadow-card lg:sticky lg:top-24">
+        <div class="flex items-center justify-between pb-3 border-b border-sand">
+          <h2 class="font-display text-lg font-bold text-espresso">Filter Gifts</h2>
+          <button id="clear-all-btn" type="button" class="text-xs font-semibold text-terracotta hover:underline cursor-pointer">Reset All</button>
+        </div>
+
+        <!-- Keyword Search -->
+        <div>
+          <label for="filter-query" class="block text-xs font-bold uppercase tracking-wider text-muted mb-2">Search Keywords</label>
+          <div class="relative">
+            <input
+              type="search"
+              id="filter-query"
+              placeholder="e.g. ceramic, candle, leather..."
+              class="w-full pl-9 pr-3 py-2 text-sm bg-ivory border border-clay rounded-xl focus:outline-none focus:border-terracotta"
+            />
+            <svg class="w-4 h-4 text-muted absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- What Are They Like? WITH Live Category Search -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="category-search-box" class="text-xs font-bold uppercase tracking-wider text-muted">What Are They Like?</label>
+            <span class="text-[11px] text-sage font-semibold">24 Vibes</span>
+          </div>
+          <div class="relative mb-2">
+            <input
+              type="search"
+              id="category-search-box"
+              placeholder="Search category (e.g. coffee, book)..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs bg-ivory border border-clay rounded-xl focus:outline-none focus:border-terracotta"
+            />
+            <svg class="w-3.5 h-3.5 text-muted absolute left-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+            </svg>
+          </div>
+          <div id="interest-list" class="max-h-56 overflow-y-auto custom-scroll pr-1 space-y-1"></div>
+        </div>
+
+        <!-- Age Range (5 Years Apart) -->
+        <div>
+          <label for="filter-age" class="block text-xs font-bold uppercase tracking-wider text-muted mb-2">Age Range (5-Year Steps)</label>
+          <select id="filter-age" class="w-full px-3.5 py-2.5 text-sm bg-ivory border border-clay rounded-xl font-medium text-espresso focus:outline-none focus:border-terracotta">
+            <option value="all">All Ages</option>
+          </select>
+        </div>
+
+        <!-- Price Range ($10 Apart) -->
+        <div>
+          <label for="filter-price" class="block text-xs font-bold uppercase tracking-wider text-muted mb-2">Price Range ($10 Steps)</label>
+          <select id="filter-price" class="w-full px-3.5 py-2.5 text-sm bg-ivory border border-clay rounded-xl font-medium text-espresso focus:outline-none focus:border-terracotta">
+            <option value="all">Any Price</option>
+          </select>
+        </div>
+
+        <!-- Gender -->
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-muted mb-2">Gender</span>
+          <div id="gender-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Wishlist Toggle -->
+        <label class="flex items-center gap-2.5 pt-2 border-t border-sand cursor-pointer select-none">
+          <input type="checkbox" id="filter-wishlist" class="w-4 h-4 accent-terracotta rounded" />
+          <span class="text-sm font-medium text-espresso">Saved Wishlist Only</span>
+        </label>
+      </aside>
+
+      <!-- Results Area -->
+      <section class="lg:col-span-9">
+        <!-- Active Filter Chips & Result Count -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <p id="results-count" class="text-sm font-semibold text-espresso"></p>
+          <div id="active-chips" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="shop-products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden bg-white rounded-3xl border border-clay p-10 text-center shadow-card">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-sand flex items-center justify-center text-2xl mb-4">🎁</div>
+          <h3 class="font-display text-2xl font-bold text-espresso mb-2">No exact matches for that combo</h3>
+          <p class="text-sm text-muted max-w-md mx-auto mb-6">
+            Try widening your $10 price bracket or 5-year age group, or reset filters to explore all curated gifts.
+          </p>
+          <button id="empty-reset-btn" type="button" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold transition-colors cursor-pointer">
+            Clear All Filters
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('shop');
+      renderFooter();
+
+      const params = new URLSearchParams(window.location.search);
+      const state = {
+        query: params.get('q') || '',
+        interest: params.get('interest') || 'all',
+        ageRangeId: params.get('age') || 'all',
+        priceRangeId: params.get('price') || 'all',
+        gender: params.get('gender') || 'all',
+        sortBy: params.get('sort') || 'featured',
+        wishlistOnly: params.get('wishlist') === '1',
+        categoryQuery: '',
+      };
+
+      const queryInput = document.getElementById('filter-query');
+      const catSearchInput = document.getElementById('category-search-box');
+      const interestListEl = document.getElementById('interest-list');
+      const ageSelect = document.getElementById('filter-age');
+      const priceSelect = document.getElementById('filter-price');
+      const genderPillsEl = document.getElementById('gender-pills');
+      const sortSelect = document.getElementById('sort-select');
+      const wishlistCheck = document.getElementById('filter-wishlist');
+      const gridEl = document.getElementById('shop-products-grid');
+      const emptyEl = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const chipsEl = document.getElementById('active-chips');
+
+      // Mobile filter drawer toggle
+      const mobileToggle = document.getElementById('mobile-filter-toggle');
+      const filtersPanel = document.getElementById('filters-panel');
+      mobileToggle.addEventListener('click', () => {
+        filtersPanel.classList.toggle('hidden');
+      });
+
+      // Populate Age & Price dropdowns
+      AGE_RANGES.forEach((a) => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.label;
+        ageSelect.appendChild(opt);
+      });
+
+      PRICE_RANGES.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.label;
+        priceSelect.appendChild(opt);
+      });
+
+      // Initialize inputs from URL state
+      queryInput.value = state.query;
+      ageSelect.value = state.ageRangeId;
+      priceSelect.value = state.priceRangeId;
+      sortSelect.value = state.sortBy;
+      wishlistCheck.checked = state.wishlistOnly;
+
+      function syncUrl() {
+        const next = new URLSearchParams();
+        if (state.query) next.set('q', state.query);
+        if (state.interest !== 'all') next.set('interest', state.interest);
+        if (state.ageRangeId !== 'all') next.set('age', state.ageRangeId);
+        if (state.priceRangeId !== 'all') next.set('price', state.priceRangeId);
+        if (state.gender !== 'all') next.set('gender', state.gender);
+        if (state.sortBy !== 'featured') next.set('sort', state.sortBy);
+        if (state.wishlistOnly) next.set('wishlist', '1');
+        const qs = next.toString();
+        history.replaceState(null, '', qs ? `shop.html?${qs}` : 'shop.html');
+      }
+
+      function renderInterestList() {
+        const q = state.categoryQuery.trim().toLowerCase();
+        const filtered = GIFT_INTERESTS.filter(
+          (i) =>
+            !q ||
+            i.name.toLowerCase().includes(q) ||
+            i.tagline.toLowerCase().includes(q) ||
+            i.keywords.toLowerCase().includes(q)
+        );
+
+        let html = '';
+        if (!q) {
+          html += `
+            <button type="button" data-interest="all" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+              state.interest === 'all'
+                ? 'bg-terracotta-light text-terracotta-dark font-bold'
+                : 'text-espresso hover:bg-sand/70'
+            }">
+              <span>✨ All Personalities</span>
+              <span class="text-[11px] text-muted">${GIFT_PRODUCTS.length}</span>
+            </button>
+          `;
+        }
+
+        if (filtered.length === 0) {
+          html += `<p class="text-xs text-muted py-4 text-center">No matching categories</p>`;
+        } else {
+          html += filtered
+            .map((item) => {
+              const count = GIFT_PRODUCTS.filter((p) => p.interests.includes(item.id)).length;
+              const active = state.interest === item.id;
+              return `
+                <button type="button" data-interest="${escapeHtml(item.id)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-terracotta-light text-terracotta-dark font-bold'
+                    : 'text-espresso hover:bg-sand/70 font-medium'
+                }">
+                  <span class="truncate">${escapeHtml(item.icon)} ${escapeHtml(item.name)}</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-sand/80 text-muted shrink-0">${count}</span>
+                </button>
+              `;
+            })
+            .join('');
+        }
+
+        interestListEl.innerHTML = html;
+        interestListEl.querySelectorAll('[data-interest]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.interest = btn.getAttribute('data-interest');
+            renderInterestList();
+            applyAndRender();
+          });
+        });
+      }
+
+      function renderGenderPills() {
+        genderPillsEl.innerHTML = GENDERS.map((g) => {
+          const active = state.gender === g.id;
+          return `
+            <button type="button" data-gender="${escapeHtml(g.id)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+              active
+                ? 'bg-espresso text-white border-espresso'
+                : 'bg-ivory text-espresso border-clay hover:border-espresso/40'
+            }">
+              ${escapeHtml(g.label)}
+            </button>
+          `;
+        }).join('');
+
+        genderPillsEl.querySelectorAll('[data-gender]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.gender = btn.getAttribute('data-gender');
+            renderGenderPills();
+            applyAndRender();
+          });
+        });
+      }
+
+      function renderActiveChips() {
+        const chips = [];
+        if (state.query) chips.push({ key: 'query', label: `Search: "${state.query}"` });
+        if (state.interest !== 'all') {
+          const found = GIFT_INTERESTS.find((i) => i.id === state.interest);
+          chips.push({ key: 'interest', label: found ? `${found.icon} ${found.name}` : state.interest });
+        }
+        if (state.ageRangeId !== 'all') {
+          const found = AGE_RANGES.find((a) => a.id === state.ageRangeId);
+          chips.push({ key: 'age', label: `Age: ${found ? found.label : state.ageRangeId}` });
+        }
+        if (state.priceRangeId !== 'all') {
+          const found = PRICE_RANGES.find((p) => p.id === state.priceRangeId);
+          chips.push({ key: 'price', label: `Price: ${found ? found.label : state.priceRangeId}` });
+        }
+        if (state.gender !== 'all') {
+          const found = GENDERS.find((g) => g.id === state.gender);
+          chips.push({ key: 'gender', label: `For: ${found ? found.label : state.gender}` });
+        }
+        if (state.wishlistOnly) chips.push({ key: 'wishlist', label: 'Saved Wishlist' });
+
+        chipsEl.innerHTML = chips
+          .map(
+            (c) => `
+          <button type="button" data-remove-chip="${c.key}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sand text-espresso text-xs font-semibold hover:bg-clay transition-colors cursor-pointer">
+            <span>${escapeHtml(c.label)}</span>
+            <span aria-hidden="true">&times;</span>
+          </button>
+        `
+          )
+          .join('');
+
+        chipsEl.querySelectorAll('[data-remove-chip]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-remove-chip');
+            if (key === 'query') { state.query = ''; queryInput.value = ''; }
+            if (key === 'interest') { state.interest = 'all'; renderInterestList(); }
+            if (key === 'age') { state.ageRangeId = 'all'; ageSelect.value = 'all'; }
+            if (key === 'price') { state.priceRangeId = 'all'; priceSelect.value = 'all'; }
+            if (key === 'gender') { state.gender = 'all'; renderGenderPills(); }
+            if (key === 'wishlist') { state.wishlistOnly = false; wishlistCheck.checked = false; }
+            applyAndRender();
+          });
+        });
+      }
+
+      function applyAndRender() {
+        syncUrl();
+        renderActiveChips();
+        const items = filterGiftProducts(state);
+        countEl.textContent = `Showing ${items.length} curated gift${items.length === 1 ? '' : 's'}`;
+        if (items.length === 0) {
+          gridEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+        } else {
+          emptyEl.classList.add('hidden');
+          gridEl.innerHTML = items.map(renderProductCard).join('');
+        }
+      }
+
+      function resetAll() {
+        state.query = '';
+        state.interest = 'all';
+        state.ageRangeId = 'all';
+        state.priceRangeId = 'all';
+        state.gender = 'all';
+        state.sortBy = 'featured';
+        state.wishlistOnly = false;
+        state.categoryQuery = '';
+        queryInput.value = '';
+        catSearchInput.value = '';
+        ageSelect.value = 'all';
+        priceSelect.value = 'all';
+        sortSelect.value = 'featured';
+        wishlistCheck.checked = false;
+        renderInterestList();
+        renderGenderPills();
+        applyAndRender();
+      }
+
+      queryInput.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        applyAndRender();
+      });
+
+      catSearchInput.addEventListener('input', (e) => {
+        state.categoryQuery = e.target.value;
+        renderInterestList();
+      });
+
+      ageSelect.addEventListener('change', (e) => {
+        state.ageRangeId = e.target.value;
+        applyAndRender();
+      });
+
+      priceSelect.addEventListener('change', (e) => {
+        state.priceRangeId = e.target.value;
+        applyAndRender();
+      });
+
+      sortSelect.addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        applyAndRender();
+      });
+
+      wishlistCheck.addEventListener('change', (e) => {
+        state.wishlistOnly = e.target.checked;
+        applyAndRender();
+      });
+
+      document.getElementById('clear-all-btn').addEventListener('click', resetAll);
+      document.getElementById('empty-reset-btn').addEventListener('click', resetAll);
+
+      renderInterestList();
+      renderGenderPills();
+      applyAndRender();
+    });
+  </script>
+</body>
+</html>
